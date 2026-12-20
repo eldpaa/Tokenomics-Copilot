@@ -78,8 +78,9 @@ export function hitungRiskScore(signals: AnomalySignals | null, aiAnalysis: AiSt
         }
     }
 
-    // Menggunakan penilaian langsung dari LLM JSON Output, bukan tebak-tebakan Regex
-    let textSignalPoints = Math.max(-15, Math.min(10, aiAnalysis.sentimentScore));
+    // Menggunakan penilaian langsung dari LLM JSON Output, bukan tebak-tebakan Regex (guard terhadap NaN)
+    const safeSentiment = Number.isFinite(aiAnalysis.sentimentScore) ? aiAnalysis.sentimentScore : 0;
+    let textSignalPoints = Math.max(-15, Math.min(10, safeSentiment));
     
     // Penalti maksimal jika LLM mendeteksi pola Ponzi, Rug Pull, atau Prompt Injection!
     if (aiAnalysis.isPonziOrRugPull) {

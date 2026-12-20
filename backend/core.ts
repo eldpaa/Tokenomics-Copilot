@@ -1,23 +1,13 @@
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
-import { createPublicClient, http, fallback, parseAbi, formatUnits } from "viem";
-import { bsc } from "viem/chains";
-import { writeFileSync, existsSync, readFileSync, mkdirSync } from "fs";
+import { GoogleGenerativeAI, SchemaType, type Schema } from "@google/generative-ai";
+import { parseAbi, formatUnits } from "viem";
+import { writeFileSync, existsSync, readFileSync, mkdirSync, renameSync } from "fs";
 import { getSystemInstruction, getUserPromptData } from "./prompt.ts";
 import { jalankanSemuaAnomalyCheck, formatAnomalySignalsForPrompt, type AnomalySignals } from "./anomaly.ts";
 import { hitungRiskScore, type RiskScoreBreakdown, type AiStructuredAnalysis } from "./riskScore.ts";
-import { retry, jeda } from "./utils.ts";
+import { bscClient, retry, jeda } from "./utils.ts";
 import { uploadObject, grantObjectAccess } from "./greenfield.ts";
 
-export const client = createPublicClient({
-    chain: bsc,
-    transport: fallback([
-        http("https://bsc-dataseed.binance.org"),
-        http("https://bsc-dataseed1.defibit.io"),
-        http("https://bsc-dataseed1.ninicoin.io"),
-        http("https://rpc.ankr.com/bsc"),
-        http("https://bsc-rpc.publicnode.com"),
-    ]),
-});
+export const client = bscClient;
 
 const erc20Abi = parseAbi([
     "function name() view returns (string)",
@@ -87,8 +77,29 @@ export function muatProgress(): AuditResult[] {
 }
 
 export function simpanProgress(hasil: AuditResult[]) {
-    if (!existsSync(OUTPUT_DIR)) mkdirSync(OUTPUT_DIR);
-    writeFileSync(OUTPUT_FILE, JSON.stringify(hasil, null, 2));
+    if (!existsSync(OUTPUT_DIR)) mkdirSync(OUTPUT_DIR, { recursive: true });
+    const tmpPath = `${OUTPUT_FILE}.tmp.${process.pid}.${Date.now()}`;
+    writeFileSync(tmpPath, JSON.stringify(hasil, null, 2), "utf-8");
+    renameSync(tmpPath, OUTPUT_FILE);
+}
+
+export function upsertAuditResult(item: AuditResult): void {
+    const current = muatProgress();
+    const targetSym = item.symbol.toUpperCase();
+    const targetKey = item.tokenKey.toUpperCase();
+    const idx = current.findIndex(
+        (entry) => entry.tokenKey.toUpperCase() === targetKey || entry.symbol.toUpperCase() === targetSym
+    );
+    if (idx >= 0) {
+        // Jangan timpa cache yang sudah "success" dengan record "failed"
+        if (current[idx]?.status === "success" && item.status === "failed") {
+            return;
+        }
+        current[idx] = item;
+    } else {
+        current.push(item);
+    }
+    simpanProgress(current);
 }
 
 export function muatTierList(): { tierList: string | null; updatedAt: string | null } {
@@ -125,7 +136,7 @@ async function analisisTokenomics(
 
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    const responseSchema = {
+    const responseSchema: Schema = {
         type: SchemaType.OBJECT,
         properties: {
             auditText: { 
@@ -194,9 +205,11 @@ export async function auditSatuToken(tokenKey: string): Promise<AuditResult> {
             let dataWhitepaper = "";
             let whitepaperOk = true;
             try {
-                const response = await retry(() => fetch(`https://r.jina.ai/${token.url}`));
+                const response = await retry(() =>
+                    fetch(`https://r.jina.ai/${token.url}`, { signal: AbortSignal.timeout(12_000) })
+                );
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                dataWhitepaper = await response.text();
+                dataWhitepaper = (await response.text()).slice(0, 30_000);
             } catch {
                 whitepaperOk = false;
                 dataWhitepaper = `[WHITEPAPER TIDAK BISA DIAKSES: ${token.url}]`;
@@ -249,8 +262,9 @@ export async function auditSatuToken(tokenKey: string): Promise<AuditResult> {
 export async function buatKesimpulanAkhir(rekap: AuditResult[]): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY;
     const modelName = process.env.LLM_MODEL;
-    const genAI = new GoogleGenerativeAI(apiKey!);
-    const model = genAI.getGenerativeModel({ model: modelName! });
+    if (!apiKey || !modelName) throw new Error("API Key or Model is missing in .env");
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: modelName });
 
     const rekapTeks = rekap
         .map(r => `Token: ${r.name} (${r.symbol})\nWhitepaper Accessible: ${r.whitepaperOk}\nAudit Decision: ${r.auditText}`)
@@ -274,8 +288,11 @@ Provide exactly 1 concise, professional sentence in English explaining the reaso
 export async function jalankanBatchLengkap(resume: boolean, onProgress?: (msg: string) => void): Promise<{ hasil: AuditResult[]; tierList: string | null }> {
     const log = onProgress ?? console.log;
     const keys = Object.keys(daftarToken);
-    let hasil: AuditResult[] = resume ? muatProgress() : [];
-    const sudahSelesai = new Set(hasil.filter(h => h.status === "success").map(h => h.tokenKey));
+    if (!resume) {
+        simpanProgress([]);
+    }
+    const initial = muatProgress();
+    const sudahSelesai = new Set(initial.filter(h => h.status === "success").map(h => h.tokenKey));
 
     for (let i = 0; i < keys.length; i++) {
         const tokenKey = keys[i]!;
@@ -289,10 +306,10 @@ export async function jalankanBatchLengkap(resume: boolean, onProgress?: (msg: s
 
         try {
             const r = await auditSatuToken(tokenKey);
-            hasil.push(r);
+            upsertAuditResult(r);
         } catch (error: any) {
             log(`❌ FAILED to process token: ${error.message}`);
-            hasil.push({
+            upsertAuditResult({
                 tokenKey,
                 name: tokenKey,
                 symbol: tokenKey,
@@ -307,13 +324,12 @@ export async function jalankanBatchLengkap(resume: boolean, onProgress?: (msg: s
             });
         }
 
-        simpanProgress(hasil);
-
         if (i < keys.length - 1) {
             await jeda(15000);
         }
     }
 
+    const hasil = muatProgress();
     const berhasil = hasil.filter(h => h.status === "success");
     const tierList = berhasil.length > 0 ? await buatKesimpulanAkhir(berhasil) : null;
     if (tierList) simpanTierList(tierList);

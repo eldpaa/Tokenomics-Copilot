@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .dark {
+    /* Apple Monochrome Dark Palette (#121212 / #1A1A1C / #242426) */
+    --background: 0 0% 7.1%;          /* #121212 */
+    --foreground: 0 0% 96%;           /* #F4F4F5 */
+
+    --card: 240 4% 10.6%;             /* #1A1A1C */
+    --card-foreground: 0 0% 96%;
+
+    --popover: 240 4% 10.6%;          /* #1A1A1C */
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 0 0% 100%;             /* #FFFFFF */
+    --primary-foreground: 0 0% 0%;    /* #000000 */
+
+    --secondary: 240 3% 14.5%;        /* #242426 */
+    --secondary-foreground: 240 5% 65%; /* #A1A1AA */
+
+    --muted: 240 3% 14.5%;
+    --muted-foreground: 240 5% 65%;   /* #A1A1AA */
+
+    --accent: 240 3% 14.5%;           /* #242426 */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 0% 100%;
+    --destructive-foreground: 0 0% 0%;
+
+    --border: 0 0% 100% / 0.08;       /* rgba(255,255,255,0.08) */
+    --input: 0 0% 100% / 0.08;
+    --ring: 0 0% 100% / 0.2;
+
+    --radius: 0.75rem;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+    color-scheme: dark;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  * {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  body {
+    @apply bg-[#121212] text-[#F4F4F5] font-sans antialiased selection:bg-white/20 selection:text-white;
+    font-feature-settings: "calt", "kern", "liga";
+  }
+}
+
+@layer utilities {
+  .raycast-card {
+    background-color: #1A1A1C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .raycast-elevated {
+    background-color: #1A1A1C;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.75);
+  }
+
+  .raycast-keycap {
+    background-color: #242426;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .active-press {
+    transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+  }
+
+  .active-press:active {
+    transform: scale(0.98);
+    transition: transform 70ms var(--ease-out);
+  }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: pageIn 180ms var(--ease-out) forwards;
+}
+
+.apple-search-container {
+  transform-origin: center top;
+  transition: background-color 120ms var(--ease-out),
+              box-shadow 140ms var(--ease-out),
+              border-color 120ms var(--ease-out);
+}
+
+.apple-search-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top center;
+  transition: grid-template-rows 110ms var(--ease-out),
+              opacity 90ms var(--ease-out);
+}
+
+.apple-search-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+  transition: grid-template-rows 130ms var(--ease-out),
+              opacity 110ms var(--ease-out);
+}
+
+.apple-search-content {
+  opacity: 0;
+  transition: opacity 90ms var(--ease-out);
+}
+
+.apple-search-content.is-open {
+  opacity: 1;
+  transition: opacity 110ms var(--ease-out);
+}
+
+.apple-token-item {
+  transition: background-color 90ms ease-out, border-color 90ms ease-out;
+}
+
+@keyframes appleRadar {
+  0% { transform: scale(1); opacity: 0.6; }
+  60% { transform: scale(1.6); opacity: 0.15; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.animate-apple-radar {
+  animation: appleRadar 2.2s var(--ease-out) infinite;
+}
+
+@keyframes appleStepIn {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-apple-step-in {
+  animation: appleStepIn 200ms var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

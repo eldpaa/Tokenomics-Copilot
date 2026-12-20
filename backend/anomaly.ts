@@ -1,17 +1,5 @@
-import { createPublicClient, http, fallback, parseAbi, parseAbiItem } from "viem";
-import { bsc } from "viem/chains";
-import { retry } from "./utils.ts";
-
-const client = createPublicClient({
-    chain: bsc,
-    transport: fallback([
-        http("https://bsc-dataseed.binance.org"),
-        http("https://bsc-dataseed1.defibit.io"),
-        http("https://bsc-dataseed1.ninicoin.io"),
-        http("https://rpc.ankr.com/bsc"),
-        http("https://bsc-rpc.publicnode.com"),
-    ]),
-});
+import { parseAbi, parseAbiItem } from "viem";
+import { bscClient as client, retry } from "./utils.ts";
 
 const NULL_ADDRESS = "0x0000000000000000000000000000000000000000";
 const BURN_ADDRESSES = [
@@ -198,26 +186,36 @@ export type HolderConcentrationCheck = {
     note: string;
 };
 
-export async function checkHolderConcentration(tokenAddress: string, totalSupplyRaw: bigint): Promise<HolderConcentrationCheck> {
+export async function checkHolderConcentration(
+    tokenAddress: string,
+    totalSupplyRaw: bigint,
+    knownTotalHolders: number | null = null
+): Promise<HolderConcentrationCheck> {
     const apiKey = process.env.BSCSCAN_API_KEY;
-    if (!apiKey) return { available: false, top10Percent: null, totalHolders: null, note: "BSCSCAN_API_KEY tidak diset di .env." };
+    if (!apiKey) return { available: false, top10Percent: null, totalHolders: knownTotalHolders, note: "BSCSCAN_API_KEY tidak diset di .env." };
 
     try {
-        let totalHolders: number | null = null;
-        try {
-            // Coba fetch Total Holders dari GoPlus Security API
-            const goPlusRes = await fetch(`https://api.gopluslabs.io/api/v1/token_security/56?contract_addresses=${tokenAddress}`);
-            const goPlusData = await goPlusRes.json();
-            const tokenSec = goPlusData?.result?.[tokenAddress.toLowerCase()];
-            if (tokenSec?.holder_count) {
-                totalHolders = parseInt(tokenSec.holder_count, 10);
+        let totalHolders: number | null = knownTotalHolders;
+        if (totalHolders === null) {
+            try {
+                // Fallback fetch Total Holders dari GoPlus Security API jika belum di-pass dari checkTokenSecurity
+                const goPlusRes = await fetch(
+                    `https://api.gopluslabs.io/api/v1/token_security/56?contract_addresses=${tokenAddress}`,
+                    { signal: AbortSignal.timeout(12_000) }
+                );
+                const goPlusData: any = await goPlusRes.json();
+                const tokenSec = goPlusData?.result?.[tokenAddress.toLowerCase()];
+                if (tokenSec?.holder_count) {
+                    const parsedHolders = parseInt(tokenSec.holder_count, 10);
+                    if (!isNaN(parsedHolders)) totalHolders = parsedHolders;
+                }
+            } catch (e) {
+                console.error("Gagal fetch GoPlus holder_count:", e);
             }
-        } catch (e) {
-            console.error("Gagal fetch GoPlus holder_count:", e);
         }
 
         const url = `https://api.bscscan.com/api?module=token&action=tokenholderlist&contractaddress=${tokenAddress}&page=1&offset=10&apikey=${apiKey}`;
-        const response = await retry(() => fetch(url));
+        const response = await retry(() => fetch(url, { signal: AbortSignal.timeout(12_000) }));
         const data: any = await response.json();
 
         if (data.status !== "1" || !Array.isArray(data.result)) {
@@ -245,7 +243,7 @@ export async function checkHolderConcentration(tokenAddress: string, totalSupply
 // ============================================================
 export type WhaleSignal = {
     address: string;
-    netFlow: bigint;     // positif = accumulate, negatif = dump
+    netFlow: string;     // positif = accumulate, negatif = dump
     netFlowPct: number;  // relatif ke total supply
     signal: "DUMP" | "ACCUMULATE";
     txCount: number;
@@ -307,7 +305,7 @@ export async function checkWhaleActivity(tokenAddress: string, totalSupplyRaw: b
 
         const topSignals: WhaleSignal[] = sorted.map(([address, { net, txCount }]) => ({
             address,
-            netFlow: net,
+            netFlow: net.toString(),
             netFlowPct: totalSupplyRaw > 0n ? Number((net < 0n ? -net : net) * 10000n / totalSupplyRaw) / 100 : 0,
             signal: net < 0n ? "DUMP" : "ACCUMULATE",
             txCount,
@@ -341,13 +339,14 @@ export type TokenSecurityCheck = {
     isMintable: boolean | null;
     canTakeBackOwnership: boolean | null;
     isOpenSource: boolean | null;
+    holderCount?: number | null;
     note: string;
 };
 
 export async function checkTokenSecurity(tokenAddress: string): Promise<TokenSecurityCheck> {
     try {
         const url = `https://api.gopluslabs.io/api/v1/token_security/56?contract_addresses=${tokenAddress}`;
-        const res = await retry(() => fetch(url), 3, 2000);
+        const res = await retry(() => fetch(url, { signal: AbortSignal.timeout(12_000) }), 3, 2000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: any = await res.json();
         const tokenSec = data?.result?.[tokenAddress.toLowerCase()];
@@ -381,6 +380,8 @@ export async function checkTokenSecurity(tokenAddress: string): Promise<TokenSec
         const isMintable = tokenSec.is_mintable === "1";
         const canTakeBackOwnership = tokenSec.can_take_back_ownership === "1";
         const isOpenSource = tokenSec.is_open_source === "1";
+        const parsedHolders = tokenSec.holder_count ? parseInt(tokenSec.holder_count, 10) : NaN;
+        const holderCount = !isNaN(parsedHolders) ? parsedHolders : null;
 
         let note = "";
         if (isHoneypot) {
@@ -401,6 +402,7 @@ export async function checkTokenSecurity(tokenAddress: string): Promise<TokenSec
             isMintable,
             canTakeBackOwnership,
             isOpenSource,
+            holderCount,
             note,
         };
     } catch (err: any) {
@@ -441,7 +443,7 @@ export async function checkFinancialMetrics(
 ): Promise<TokenFinancialMetrics> {
     try {
         const url = `https://api.dexscreener.com/latest/dex/tokens/${tokenAddress}`;
-        const res = await retry(() => fetch(url), 3, 2000);
+        const res = await retry(() => fetch(url, { signal: AbortSignal.timeout(12_000) }), 3, 2000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: any = await res.json();
         const pairs: any[] = data?.pairs || [];
@@ -554,15 +556,16 @@ export async function jalankanSemuaAnomalyCheck(
     totalSupplyRaw: bigint,
     totalSupplyFormatted?: string
 ): Promise<AnomalySignals> {
-    // whale scan jalan terakhir (butuh block number); sisanya paralel
-    const [ownership, liquidityLock, holderConcentration, securityChecks, financialMetrics] = await Promise.all([
+    const [ownership, liquidityLock, securityChecks, financialMetrics] = await Promise.all([
         checkOwnershipRenounced(tokenAddress),
         checkLiquidityLock(tokenAddress),
-        checkHolderConcentration(tokenAddress, totalSupplyRaw),
         checkTokenSecurity(tokenAddress),
         checkFinancialMetrics(tokenAddress, totalSupplyFormatted || "0"),
     ]);
-    const whaleActivity = await checkWhaleActivity(tokenAddress, totalSupplyRaw);
+    const [holderConcentration, whaleActivity] = await Promise.all([
+        checkHolderConcentration(tokenAddress, totalSupplyRaw, securityChecks.holderCount ?? null),
+        checkWhaleActivity(tokenAddress, totalSupplyRaw),
+    ]);
     return { ownership, liquidityLock, holderConcentration, whaleActivity, securityChecks, financialMetrics };
 }
 

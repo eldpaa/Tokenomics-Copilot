@@ -27,11 +27,11 @@
     "viem": "^2.55.16"
   },
   "scripts": {
-    "dev": "cd frontend1 && bun run dev",
-    "dev:frontend": "cd frontend1 && bun run dev",
-    "dev:backend": "bun run backend/server.ts",
-    "server": "bun run backend/server.ts",
-    "audit": "bun run backend/index.ts",
+    "dev": "cd frontend && bun run dev",
+    "dev:frontend": "cd frontend && bun run dev",
+    "dev:backend": "bun --env-file=backend/.env run backend/server.ts",
+    "server": "bun --env-file=backend/.env run backend/server.ts",
+    "audit": "bun --env-file=backend/.env run backend/index.ts",
     "clean": "rm -rf backend/output",
     "pw": "npx playwright codegen http://localhost:5173"
   }

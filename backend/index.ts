@@ -1,5 +1,4 @@
-import { config } from "dotenv";
-config();
+import "./env.ts";
 
 import { daftarToken, auditSatuToken, jalankanBatchLengkap } from "./core.ts";
 

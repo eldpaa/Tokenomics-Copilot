@@ -8,10 +8,9 @@
     "module": "Preserve",
     "moduleDetection": "force",
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "paths": {
       "@/*": [
-        "frontend1/src/*"
+        "./frontend/src/*"
       ]
     },
     "allowJs": true,
@@ -33,5 +32,15 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
-  }
+  },
+  "include": [
+    "backend/**/*.ts",
+    "tests/**/*.test.ts"
+  ],
+  "exclude": [
+    "frontend",
+    "e2e",
+    "contracts",
+    "node_modules"
+  ]
 }

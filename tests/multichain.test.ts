@@ -11,7 +11,7 @@ import {
     getChainConfig,
     getExplorerTokenUrl,
     getExplorerTxUrl
-} from "../frontend1/src/lib/chains.ts";
+} from "../frontend/src/lib/chains.ts";
 
 describe("Multi-Chain Definitions (BSC & opBNB)", () => {
     it("should have correct BSC Mainnet configuration", () => {

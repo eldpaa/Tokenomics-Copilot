@@ -1,3 +1,12 @@
+import { createPublicClient, http, fallback } from "viem";
+import { bsc } from "viem/chains";
+import { getBscRpcUrls } from "./env.ts";
+
+export const bscClient = createPublicClient({
+    chain: bsc,
+    transport: fallback(getBscRpcUrls().map((url) => http(url))),
+});
+
 export const jeda = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Retry wrapper generik — dipake buat RPC call, fetch whitepaper, Gemini call, dan on-chain anomaly checks.

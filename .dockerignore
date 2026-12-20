@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+frontend
+contracts
+e2e
+tests
+.env
+.env.*
+backend/.env
+backend/.env.*
+backend/data/*.json
+playwright-report
+test-results
+*.log

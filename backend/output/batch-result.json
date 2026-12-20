@@ -128,7 +128,7 @@
       },
       "financialMetrics": {
         "available": true,
-        "priceUsd": 0.0000000021,
+        "priceUsd": 2.1e-9,
         "marketCapUsd": 312000000,
         "fdvUsd": 420000000,
         "circulatingSupply": 148000000000000000,
@@ -999,5 +999,159 @@
       "textSignalPoints": -20
     },
     "timestamp": "2026-09-07T01:49:58.177Z"
+  },
+  {
+    "tokenKey": "ALPACA",
+    "name": "AlpacaToken",
+    "symbol": "ALPACA",
+    "address": "0x8F0528cE5eF7B51152A59745bEfDD91D97091d2F",
+    "totalSupply": "186453234.760943419399659106",
+    "whitepaperOk": false,
+    "status": "success",
+    "auditText": "======================================================\nEXECUTIVE SUMMARY: AUDIT REPORT ALPACA\n======================================================\n\nI. DIGITAL INFRASTRUCTURE & ONLINE FOOTPRINT\n   - [Website & Whitepaper Analysis]\n   - [Social Media Analysis]\n   - [Developer & Github Activity]\n\n**1. WEBSITE & WHITEPAPER ANALYSIS:**\nINSUFFICIENT DATA TO ANALYZE. The official documentation and whitepaper failed to access. No verified architectural parameters could be retrieved from the primary sources.\n\n**2. SOCIAL MEDIA ANALYSIS:**\nINSUFFICIENT DATA TO ANALYZE. Social sentiment and community engagement channels lack verified tracking or connectivity metrics.\n\n**3. DEVELOPER & GITHUB ACTIVITY:**\nINSUFFICIENT DATA TO ANALYZE. Public repositories and commit histories are unverified due to inaccessible documentation endpoints.\n\nII. FUNDAMENTAL & ENTITY EVALUATION\n   - INTRINSIC VALUE VS MARKET SPECULATION: The token trades at a minuscule market capitalization and fully diluted valuation of $120,248, suggesting extreme micro-cap speculative positioning with very limited liquidity depth.\n   - DEVELOPER PROFILE: Unverified. Active ownership control remains in an external address rather than being renounced, indicating centralized developer oversight.\n   - COMMUNITY DYNAMICS: On-chain activity indicates dormant engagement, evidenced by neutral whale activity and zero transfer events recorded within the analyzed block window.\n\nIII. TOKENOMICS DEEP DIVE (5 CORE PILLARS)\n   1. SUPPLY & DEMAND DYNAMICS: The asset displays a total supply of approximately 186.45 million tokens with a favorable dilution ratio of 81.3% circulating in the open market, mitigating immediate severe emission overhangs.\n   2. TOKEN DISTRIBUTION & ON-CHAIN ANOMALIES:\n      - Total Holders: UNVERIFIABLE\n      - Holder Concentration (Top 10): UNVERIFIABLE\n      - Whale Activity: NEUTRAL\n      - Ownership Renounced: NO\n      - LP Lock (V2+Locker): 0.0%\n      - Additional Notes: The contract features zero transaction taxes and is fully tradeable without blacklisting mechanisms. However, it retains a mint function and active ownership at address 0xA625AB01B08ce023B2a342Dbb12a16f2C8489A8F. V2 liquidity is unsecured at 0.0% locked, though a V3 pool is also present.\n   3. BUSINESS MODEL & VALUE ACCRUAL: INSUFFICIENT DATA TO ANALYZE due to inaccessible protocol documentation.\n   4. ECOSYSTEM CONNECTIVITY & PARTNERSHIPS: INSUFFICIENT DATA TO ANALYZE.\n   5. LIQUIDITY & EXCHANGE HEALTH: Extremely fragile liquidity infrastructure with zero secured V2 liquidity locker metrics and minimal market valuation metrics.\n\n======================================================\nFINAL VERDICT (EXECUTIVE SUMMARY)\n======================================================\n* DISTRIBUTION STATUS : Speculative Micro-Cap\n* BUSINESS STATUS     : Unverified / High Risk\n* RED FLAGS           : Unrenounced ownership with minting privileges, zero secured V2 liquidity, inaccessible documentation, dormant on-chain activity.\n* TACTICAL NOTE       : Avoid allocation until protocol documentation becomes accessible and smart contract ownership is securely decentralized.",
+    "onChainSignals": {
+      "ownership": {
+        "available": true,
+        "renounced": false,
+        "ownerAddress": "0xA625AB01B08ce023B2a342Dbb12a16f2C8489A8F",
+        "note": "Ownership masih dipegang: 0xA625AB01B08ce023B2a342Dbb12a16f2C8489A8F — ada risiko admin function (mint, blacklist, dll) disalahgunakan."
+      },
+      "liquidityLock": {
+        "available": true,
+        "pairFound": true,
+        "v2BurnedPercent": 0,
+        "v2LockedPercent": 0,
+        "v2TotalSecuredPercent": 0,
+        "v3PoolFound": true,
+        "note": "V2 LP: 0.0% burned + 0.0% locked di locker kontrak = 0.0% total diamankan [RISIKO TINGGI]. V3 pool juga ditemukan."
+      },
+      "holderConcentration": {
+        "available": false,
+        "top10Percent": null,
+        "totalHolders": null,
+        "note": "Gagal cek holder concentration: Failed to parse JSON"
+      },
+      "whaleActivity": {
+        "available": true,
+        "blocksScanned": 500,
+        "largeTransferCount": 0,
+        "topSignals": [],
+        "dominantSignal": "NEUTRAL",
+        "note": "Tidak ada Transfer event dalam 500 block terakhir — aktivitas on-chain sangat rendah."
+      },
+      "securityChecks": {
+        "available": true,
+        "isHoneypot": false,
+        "buyTaxPercent": 0,
+        "sellTaxPercent": 0,
+        "isBlacklisted": false,
+        "isMintable": true,
+        "canTakeBackOwnership": false,
+        "isOpenSource": true,
+        "note": "Honeypot Scanner: Lulus (Tradeable). Pajak: 0% Beli / 0% Jual. Bebas Blacklist. Kontrak dapat mencetak suplai baru (Mintable)."
+      },
+      "financialMetrics": {
+        "available": true,
+        "priceUsd": 0.0007928,
+        "marketCapUsd": 120248,
+        "fdvUsd": 120248,
+        "circulatingSupply": 151675075.68113017,
+        "dilutionRatio": 81.34751637620917,
+        "dilutionRisk": "LOW",
+        "liquidityUsd": 24016.3,
+        "pairAddress": "0xF3CE6Aac24980E6B657926dfC79502Ae414d3083",
+        "dexName": "pancakeswap",
+        "note": "Sirkulasi sehat: 81.3% total suplai telah beredar di pasar."
+      }
+    },
+    "riskScore": {
+      "ownershipPoints": -5,
+      "lpLockPoints": 0,
+      "holderConcentrationPoints": 0,
+      "whalePoints": 0,
+      "securityPoints": 5,
+      "dilutionPoints": 5,
+      "textSignalPoints": -6,
+      "total": 49,
+      "label": "🟡 Medium Risk"
+    },
+    "timestamp": "2026-09-22T19:13:14.399Z"
+  },
+  {
+    "tokenKey": "BIFI",
+    "name": "beefy.finance",
+    "symbol": "BIFI",
+    "address": "0xCa3F508B8e4Dd382eE878A314789373D80A5190A",
+    "totalSupply": "80000",
+    "whitepaperOk": true,
+    "status": "success",
+    "auditText": "======================================================\nEXECUTIVE SUMMARY: AUDIT REPORT BIFI\n======================================================\n\nI. DIGITAL INFRASTRUCTURE & ONLINE FOOTPRINT\n   - Website & Whitepaper Analysis: The documentation is accessible and well-structured, clearly outlining the architecture of Beefy as a decentralized, multichain yield optimizer. The materials explicitly detail vault operations, automated compounding mechanisms, and token utility.\n   - Social Media Analysis: Beefy maintains a robust multi-channel presence across major cryptographic social networks, supported by active community governance and transparent DAO communication channels.\n   - Developer & Github Activity: Public documentation indicates high protocol maturity with open-source smart contract architectures deployed across numerous blockchain networks.\n\nII. FUNDAMENTAL & ENTITY EVALUATION\n   - INTRINSIC VALUE VS MARKET SPECULATION: BIFI serves as the core governance and revenue-sharing token for the Beefy protocol. Unlike speculative memecoins, its intrinsic value derives from direct protocol fee-sharing and DAO governance rights.\n   - DEVELOPER PROFILE: The protocol operates via a decentralized DAO structure, reducing single-point-of-failure risks associated with centralized teams, though custom access controls require ongoing vigilance.\n   - COMMUNITY DYNAMICS: Community engagement focuses on multi-chain yield strategies, vault optimization, and long-term governance participation rather than short-term speculative hype cycles.\n\nIII. TOKENOMICS DEEP DIVE (5 CORE PILLARS)\n   1. SUPPLY & DEMAND DYNAMICS: Total supply is strictly capped at 80,000 tokens, establishing a hyper-scarce model. A dilution ratio of 77.9% indicates a healthy circulating supply already distributed to the open market.\n   2. TOKEN DISTRIBUTION & ON-CHAIN ANOMALIES:\n      - Total Holders: UNVERIFIABLE\n      - Holder Concentration (Top 10): UNVERIFIABLE\n      - Whale Activity: NEUTRAL\n      - Ownership Renounced: UNVERIFIABLE\n      - LP Lock (V2+Locker): 0.0% (V3 pool detected)\n      - Additional Notes: The contract utilizes custom access controls rather than standard ownership patterns, and liquidity is heavily reliant on decentralized V3 pools which require specialized tracking.\n   3. BUSINESS MODEL & VALUE ACCRUAL: Beefy captures revenue by taking a small performance fee on yields generated across its multichain vaults. A portion of this revenue is funneled directly to BIFI tokenholders via incentive pools.\n   4. ECOSYSTEM CONNECTIVITY & PARTNERSHIPS: The protocol integrates broadly across the decentralized finance landscape, connecting with numerous AMMs, layer-1 networks, and layer-2 scaling solutions to maximize yield opportunities.\n   5. LIQUIDITY & EXCHANGE HEALTH: BIFI is listed on reputable centralized and decentralized exchanges such as Binance, Crypto.com, and Uniswap, providing robust market depth and trading accessibility.\n\n======================================================\nFINAL VERDICT (EXECUTIVE SUMMARY)\n======================================================\n* DISTRIBUTION STATUS : Established Blue-Chip Protocol\n* BUSINESS STATUS     : Mature Fee-Generating Yield Optimizer\n* RED FLAGS           : Custom access controls and V3 liquidity structures limit standard on-chain verification metrics.\n* TACTICAL NOTE       : BIFI presents a fundamentally sound revenue-sharing model backed by a strict hard-capped supply, though on-chain verification is complicated by multi-chain deployments.",
+    "onChainSignals": {
+      "ownership": {
+        "available": false,
+        "renounced": null,
+        "ownerAddress": null,
+        "note": "Kontrak tidak mengekspos owner() standar (bukan pola Ownable, atau custom access control)."
+      },
+      "liquidityLock": {
+        "available": true,
+        "pairFound": true,
+        "v2BurnedPercent": 0,
+        "v2LockedPercent": 0,
+        "v2TotalSecuredPercent": 0,
+        "v3PoolFound": true,
+        "note": "V2 LP: 0.0% burned + 0.0% locked di locker kontrak = 0.0% total diamankan [RISIKO TINGGI]. V3 pool juga ditemukan."
+      },
+      "holderConcentration": {
+        "available": false,
+        "top10Percent": null,
+        "totalHolders": null,
+        "note": "Gagal cek holder concentration: Failed to parse JSON"
+      },
+      "whaleActivity": {
+        "available": true,
+        "blocksScanned": 500,
+        "largeTransferCount": 0,
+        "topSignals": [],
+        "dominantSignal": "NEUTRAL",
+        "note": "Tidak ada Transfer event dalam 500 block terakhir — aktivitas on-chain sangat rendah."
+      },
+      "securityChecks": {
+        "available": true,
+        "isHoneypot": false,
+        "buyTaxPercent": 0,
+        "sellTaxPercent": 0,
+        "isBlacklisted": false,
+        "isMintable": true,
+        "canTakeBackOwnership": false,
+        "isOpenSource": true,
+        "note": "Honeypot Scanner: Lulus (Tradeable). Pajak: 0% Beli / 0% Jual. Bebas Blacklist. Kontrak dapat mencetak suplai baru (Mintable)."
+      },
+      "financialMetrics": {
+        "available": true,
+        "priceUsd": 2.8,
+        "marketCapUsd": 174499,
+        "fdvUsd": 174499,
+        "circulatingSupply": 62321.071428571435,
+        "dilutionRatio": 77.90133928571429,
+        "dilutionRisk": "LOW",
+        "liquidityUsd": 12318.11,
+        "pairAddress": "0x3f1A9f3D9aaD8bD339eD4853F345d2eF89fbfE0c",
+        "dexName": "pancakeswap",
+        "note": "Sirkulasi sehat: 77.9% total suplai telah beredar di pasar."
+      }
+    },
+    "riskScore": {
+      "ownershipPoints": 0,
+      "lpLockPoints": 0,
+      "holderConcentrationPoints": 0,
+      "whalePoints": 0,
+      "securityPoints": 5,
+      "dilutionPoints": 5,
+      "textSignalPoints": 7,
+      "total": 67,
+      "label": "🟡 Medium Risk"
+    },
+    "timestamp": "2026-09-22T19:20:27.576Z"
   }
 ]

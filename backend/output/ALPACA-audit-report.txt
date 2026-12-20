@@ -1,0 +1,57 @@
+═══════════════════════════════════════════════════════
+  TOKENOMICS COPILOT — EXECUTIVE AUDIT REPORT
+  Token: ALPACA
+  Risk Score: 49/100
+  Generated: 2026-09-22T19:13:14.399Z
+  Storage: BNB Greenfield (gnfd://tokenomics-reports/ALPACA-audit-report.txt)
+═══════════════════════════════════════════════════════
+
+======================================================
+EXECUTIVE SUMMARY: AUDIT REPORT ALPACA
+======================================================
+
+I. DIGITAL INFRASTRUCTURE & ONLINE FOOTPRINT
+   - [Website & Whitepaper Analysis]
+   - [Social Media Analysis]
+   - [Developer & Github Activity]
+
+**1. WEBSITE & WHITEPAPER ANALYSIS:**
+INSUFFICIENT DATA TO ANALYZE. The official documentation and whitepaper failed to access. No verified architectural parameters could be retrieved from the primary sources.
+
+**2. SOCIAL MEDIA ANALYSIS:**
+INSUFFICIENT DATA TO ANALYZE. Social sentiment and community engagement channels lack verified tracking or connectivity metrics.
+
+**3. DEVELOPER & GITHUB ACTIVITY:**
+INSUFFICIENT DATA TO ANALYZE. Public repositories and commit histories are unverified due to inaccessible documentation endpoints.
+
+II. FUNDAMENTAL & ENTITY EVALUATION
+   - INTRINSIC VALUE VS MARKET SPECULATION: The token trades at a minuscule market capitalization and fully diluted valuation of $120,248, suggesting extreme micro-cap speculative positioning with very limited liquidity depth.
+   - DEVELOPER PROFILE: Unverified. Active ownership control remains in an external address rather than being renounced, indicating centralized developer oversight.
+   - COMMUNITY DYNAMICS: On-chain activity indicates dormant engagement, evidenced by neutral whale activity and zero transfer events recorded within the analyzed block window.
+
+III. TOKENOMICS DEEP DIVE (5 CORE PILLARS)
+   1. SUPPLY & DEMAND DYNAMICS: The asset displays a total supply of approximately 186.45 million tokens with a favorable dilution ratio of 81.3% circulating in the open market, mitigating immediate severe emission overhangs.
+   2. TOKEN DISTRIBUTION & ON-CHAIN ANOMALIES:
+      - Total Holders: UNVERIFIABLE
+      - Holder Concentration (Top 10): UNVERIFIABLE
+      - Whale Activity: NEUTRAL
+      - Ownership Renounced: NO
+      - LP Lock (V2+Locker): 0.0%
+      - Additional Notes: The contract features zero transaction taxes and is fully tradeable without blacklisting mechanisms. However, it retains a mint function and active ownership at address 0xA625AB01B08ce023B2a342Dbb12a16f2C8489A8F. V2 liquidity is unsecured at 0.0% locked, though a V3 pool is also present.
+   3. BUSINESS MODEL & VALUE ACCRUAL: INSUFFICIENT DATA TO ANALYZE due to inaccessible protocol documentation.
+   4. ECOSYSTEM CONNECTIVITY & PARTNERSHIPS: INSUFFICIENT DATA TO ANALYZE.
+   5. LIQUIDITY & EXCHANGE HEALTH: Extremely fragile liquidity infrastructure with zero secured V2 liquidity locker metrics and minimal market valuation metrics.
+
+======================================================
+FINAL VERDICT (EXECUTIVE SUMMARY)
+======================================================
+* DISTRIBUTION STATUS : Speculative Micro-Cap
+* BUSINESS STATUS     : Unverified / High Risk
+* RED FLAGS           : Unrenounced ownership with minting privileges, zero secured V2 liquidity, inaccessible documentation, dormant on-chain activity.
+* TACTICAL NOTE       : Avoid allocation until protocol documentation becomes accessible and smart contract ownership is securely decentralized.
+
+═══════════════════════════════════════════════════════
+  END OF REPORT — Stored on BNB Greenfield
+  Bucket: tokenomics-reports
+  Visibility: Private (VIP Group Access Only)
+═══════════════════════════════════════════════════════
