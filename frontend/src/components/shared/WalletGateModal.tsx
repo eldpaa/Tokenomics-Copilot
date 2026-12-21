@@ -1,8 +1,10 @@
 // src/components/shared/WalletGateModal.tsx
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Wallet, ShieldCheck, X, Loader2, ArrowRight, AlertCircle, Database, Lock } from "lucide-react";
 import { useWallet } from "@/lib/walletContext";
+import { getModalMotion, MODAL_BACKDROP_TRANSITION } from "@/lib/motion";
 
 interface WalletGateModalProps {
     isOpen: boolean;
@@ -13,6 +15,8 @@ interface WalletGateModalProps {
 
 export function WalletGateModal({ isOpen, tokenSymbol, onClose, onConnected }: WalletGateModalProps) {
     const { connectWallet, connectDemoWallet, isConnecting, connectionFailed, connectionErrorMsg } = useWallet();
+    const reducedMotion = useReducedMotion();
+    const modalMotion = getModalMotion(reducedMotion);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -23,7 +27,7 @@ export function WalletGateModal({ isOpen, tokenSymbol, onClose, onConnected }: W
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [isOpen, onClose]);
 
-    if (!isOpen) return null;
+    if (typeof document === "undefined") return null;
 
     const handleConnect = async () => {
         const success = await connectWallet();
@@ -33,17 +37,26 @@ export function WalletGateModal({ isOpen, tokenSymbol, onClose, onConnected }: W
     };
 
     return createPortal(
-        <div
-            onClick={onClose}
-            className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-        >
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="wallet-gate-title"
-                onClick={(e) => e.stopPropagation()}
-                className="raycast-elevated relative w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5] animate-in zoom-in-95 duration-150"
-            >
+        <AnimatePresence>
+            {isOpen && (
+                <motion.div
+                    key="wallet-gate-backdrop"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={MODAL_BACKDROP_TRANSITION}
+                    onClick={onClose}
+                    className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
+                >
+                    <motion.div
+                        key="wallet-gate-dialog"
+                        {...modalMotion}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="wallet-gate-title"
+                        onClick={(e) => e.stopPropagation()}
+                        className="raycast-elevated relative w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5]"
+                    >
                 <button
                     type="button"
                     onClick={onClose}
@@ -135,8 +148,10 @@ export function WalletGateModal({ isOpen, tokenSymbol, onClose, onConnected }: W
                         Or connect with Demo Wallet for instant preview →
                     </button>
                 </div>
-            </div>
-        </div>,
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>,
         document.body
     );
 }

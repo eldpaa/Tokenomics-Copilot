@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { api } from "@/lib/api";
+import { getModalMotion, getPopoverMotion, MODAL_BACKDROP_TRANSITION } from "@/lib/motion";
 import { FormattedAuditText } from "@/components/shared/FormattedAuditText";
 import { useWallet } from "@/lib/walletContext";
 import { formatCurrency, formatPercent } from "@/lib/format";
@@ -112,12 +114,14 @@ function SecurityCheckItem({
     onToggle,
     align = "left",
 }: SecurityCheckItemProps) {
+    const reducedMotion = useReducedMotion();
+    const popoverMotion = getPopoverMotion(reducedMotion);
     const posClass =
         align === "right"
             ? "right-0 origin-bottom-right"
             : align === "center"
-            ? "left-1/2 -translate-x-1/2 origin-bottom"
-            : "left-0 origin-bottom-left";
+            ? "right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 origin-bottom-right sm:origin-bottom"
+            : "right-0 sm:left-0 sm:right-auto origin-bottom-right sm:origin-bottom-left";
 
     return (
         <div className="flex items-center justify-between sm:justify-start gap-2 relative">
@@ -147,22 +151,26 @@ function SecurityCheckItem({
                 <Info className="w-3.5 h-3.5 stroke-[1.5]" />
             </button>
 
-            {activeTooltip === id && (
-                <div
-                    onClick={(e) => e.stopPropagation()}
-                    className={`absolute bottom-full ${posClass} mb-2.5 w-64 p-3.5 raycast-elevated rounded-lg text-xs z-50 animate-in fade-in zoom-in-95 duration-150`}
-                >
-                    <p className="font-semibold text-[#F4F4F5] mb-1 flex items-center gap-1.5">
-                        {isDanger ? (
-                            <AlertTriangle className="w-3.5 h-3.5 text-white" />
-                        ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                        )}
-                        {tooltipTitle}
-                    </p>
-                    <p className="text-[#A1A1AA] text-[11px] leading-relaxed">{tooltipDesc}</p>
-                </div>
-            )}
+            <AnimatePresence>
+                {activeTooltip === id && (
+                    <motion.div
+                        key={`tooltip-${id}`}
+                        {...popoverMotion}
+                        onClick={(e) => e.stopPropagation()}
+                        className={`absolute bottom-full ${posClass} mb-2.5 w-64 max-w-[calc(100vw-2.5rem)] p-3.5 raycast-elevated rounded-lg text-xs z-50`}
+                    >
+                        <p className="font-semibold text-[#F4F4F5] mb-1 flex items-center gap-1.5">
+                            {isDanger ? (
+                                <AlertTriangle className="w-3.5 h-3.5 text-white shrink-0" />
+                            ) : (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" />
+                            )}
+                            {tooltipTitle}
+                        </p>
+                        <p className="text-[#A1A1AA] text-[11px] leading-relaxed">{tooltipDesc}</p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
@@ -206,6 +214,9 @@ export function AuditDetailPage() {
     const [isExporting, setIsExporting] = useState(false);
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
     const [showLangModal, setShowLangModal] = useState(false);
+    const reducedMotion = useReducedMotion();
+    const modalMotion = getModalMotion(reducedMotion);
+    const popoverMotion = getPopoverMotion(reducedMotion);
 
     const normalizedSymbol = (symbol || "UNKNOWN").toUpperCase();
     const activeWallet = walletAddress || safeGetSession("walletAddress") || "guest";
@@ -504,74 +515,85 @@ export function AuditDetailPage() {
 
     return (
         <div className="page-transition bg-[#121212]">
-            {showLangModal &&
+            {typeof document !== "undefined" &&
                 createPortal(
-                    <div
-                        onClick={() => setShowLangModal(false)}
-                        className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-                    >
-                        <div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="export-pdf-modal-title"
-                            onClick={(e) => e.stopPropagation()}
-                            className="raycast-elevated w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5] animate-in zoom-in-95 duration-150"
-                        >
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-[#242426] border border-white/[0.08] flex items-center justify-center">
-                                        <FileText className="w-4 h-4 stroke-[1.5]" />
-                                    </div>
-                                    <div>
-                                        <h3 id="export-pdf-modal-title" className="font-semibold text-sm text-[#F4F4F5]">
-                                            Export Audit Report (PDF)
-                                        </h3>
-                                        <p className="text-xs text-[#A1A1AA]">Select report language</p>
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowLangModal(false)}
-                                    className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-[#242426] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-[#A1A1AA] hover:text-white cursor-pointer"
-                                    aria-label="Close modal"
+                    <AnimatePresence>
+                        {showLangModal && (
+                            <motion.div
+                                key="export-pdf-backdrop"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={MODAL_BACKDROP_TRANSITION}
+                                onClick={() => setShowLangModal(false)}
+                                className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
+                            >
+                                <motion.div
+                                    key="export-pdf-dialog"
+                                    {...modalMotion}
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="export-pdf-modal-title"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="raycast-elevated w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5]"
                                 >
-                                    <X className="w-4 h-4 stroke-[1.5]" />
-                                </button>
-                            </div>
-
-                            <div className="space-y-2.5">
-                                <button
-                                    type="button"
-                                    onClick={() => handleDownloadReport("en")}
-                                    className="w-full p-3.5 rounded-lg border border-white/[0.08] bg-[#121212] hover:bg-[#242426] flex items-center justify-between text-left active-press cursor-pointer"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xl select-none">🇬🇧</span>
-                                        <div>
-                                            <p className="text-xs font-semibold text-[#F4F4F5]">English Version</p>
-                                            <p className="text-[11px] text-[#A1A1AA]">Full institutional dossier in English</p>
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-9 h-9 rounded-lg bg-[#242426] border border-white/[0.08] flex items-center justify-center shrink-0">
+                                                <FileText className="w-4 h-4 stroke-[1.5]" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <h3 id="export-pdf-modal-title" className="font-semibold text-sm text-[#F4F4F5] truncate">
+                                                    Export Audit Report (PDF)
+                                                </h3>
+                                                <p className="text-xs text-[#A1A1AA]">Select report language</p>
+                                            </div>
                                         </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowLangModal(false)}
+                                            className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-[#242426] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-[#A1A1AA] hover:text-white active-press cursor-pointer shrink-0"
+                                            aria-label="Close modal"
+                                        >
+                                            <X className="w-4 h-4 stroke-[1.5]" />
+                                        </button>
                                     </div>
-                                    <Download className="w-4 h-4 text-[#A1A1AA]" />
-                                </button>
 
-                                <button
-                                    type="button"
-                                    onClick={() => handleDownloadReport("id")}
-                                    className="w-full p-3.5 rounded-lg border border-white/[0.08] bg-[#121212] hover:bg-[#242426] flex items-center justify-between text-left active-press cursor-pointer"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xl select-none">🇮🇩</span>
-                                        <div>
-                                            <p className="text-xs font-semibold text-[#F4F4F5]">Bahasa Indonesia</p>
-                                            <p className="text-[11px] text-[#A1A1AA]">Laporan audit terjemahan Indonesia</p>
-                                        </div>
+                                    <div className="space-y-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDownloadReport("en")}
+                                            className="w-full p-3.5 rounded-lg border border-white/[0.08] bg-[#121212] hover:bg-[#242426] flex items-center justify-between text-left active-press cursor-pointer"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-xl select-none">🇬🇧</span>
+                                                <div>
+                                                    <p className="text-xs font-semibold text-[#F4F4F5]">English Version</p>
+                                                    <p className="text-[11px] text-[#A1A1AA]">Full institutional dossier in English</p>
+                                                </div>
+                                            </div>
+                                            <Download className="w-4 h-4 text-[#A1A1AA] shrink-0" />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDownloadReport("id")}
+                                            className="w-full p-3.5 rounded-lg border border-white/[0.08] bg-[#121212] hover:bg-[#242426] flex items-center justify-between text-left active-press cursor-pointer"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-xl select-none">🇮🇩</span>
+                                                <div>
+                                                    <p className="text-xs font-semibold text-[#F4F4F5]">Bahasa Indonesia</p>
+                                                    <p className="text-[11px] text-[#A1A1AA]">Laporan audit terjemahan Indonesia</p>
+                                                </div>
+                                            </div>
+                                            <Download className="w-4 h-4 text-[#A1A1AA] shrink-0" />
+                                        </button>
                                     </div>
-                                    <Download className="w-4 h-4 text-[#A1A1AA]" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>,
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>,
                     document.body
                 )}
 
@@ -773,20 +795,24 @@ export function AuditDetailPage() {
                         </div>
                         <p className="font-semibold text-sm text-[#F4F4F5] tabular-nums">{formatPercent(fin?.dilutionRatio)}</p>
 
-                        {activeTooltip === "dilution" && (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="origin-bottom-right absolute bottom-full right-0 mb-2 w-64 p-3.5 raycast-elevated rounded-lg text-xs z-50 animate-in fade-in zoom-in-95 duration-150"
-                            >
-                                <p className="font-semibold text-[#F4F4F5] mb-1 flex items-center gap-1.5">
-                                    <BarChart3 className="w-3.5 h-3.5 text-[#A1A1AA]" />
-                                    Circulating Float
-                                </p>
-                                <p className="text-[#A1A1AA] text-[11px] leading-relaxed tabular-nums">
-                                    Percentage of total supply actively circulating. Tokens below 30% carry high unlock dilution risk.
-                                </p>
-                            </div>
-                        )}
+                        <AnimatePresence>
+                            {activeTooltip === "dilution" && (
+                                <motion.div
+                                    key="tooltip-dilution"
+                                    {...popoverMotion}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="origin-bottom-right absolute bottom-full right-0 mb-2 w-64 max-w-[calc(100vw-2.5rem)] p-3.5 raycast-elevated rounded-lg text-xs z-50"
+                                >
+                                    <p className="font-semibold text-[#F4F4F5] mb-1 flex items-center gap-1.5">
+                                        <BarChart3 className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" />
+                                        Circulating Float
+                                    </p>
+                                    <p className="text-[#A1A1AA] text-[11px] leading-relaxed tabular-nums">
+                                        Percentage of total supply actively circulating. Tokens below 30% carry high unlock dilution risk.
+                                    </p>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 </div>
 
@@ -929,16 +955,16 @@ export function AuditDetailPage() {
                     </div>
                 ) : (
                     <div className="rounded-xl bg-[#1A1A1C] border border-white/[0.08] overflow-hidden text-sm animate-in fade-in duration-150">
-                        <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] bg-[#1A1A1C] flex items-center justify-between">
-                            <h2 className="text-xs sm:text-sm font-semibold flex items-center gap-2 text-[#F4F4F5]">
-                                <FileText className="w-4 h-4 text-[#A1A1AA] stroke-[1.5]" />
-                                <span>Executive Fundamental Audit Report</span>
+                        <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] bg-[#1A1A1C] flex items-center justify-between gap-3">
+                            <h2 className="min-w-0 text-xs sm:text-sm font-semibold flex items-center gap-2 text-[#F4F4F5] leading-snug">
+                                <FileText className="w-4 h-4 text-[#A1A1AA] stroke-[1.5] shrink-0" />
+                                <span className="truncate sm:whitespace-normal">Executive Fundamental Audit Report</span>
                             </h2>
-                            <span className="text-[11px] font-medium text-[#A1A1AA] px-2.5 py-0.5 rounded bg-[#242426] border border-white/[0.08]">
+                            <span className="whitespace-nowrap shrink-0 text-[11px] font-medium text-[#A1A1AA] px-2.5 py-1 rounded-md bg-[#242426] border border-white/[0.08]">
                                 VIP Unlocked
                             </span>
                         </div>
-                        <div className="p-4 sm:p-5 bg-[#121212]">
+                        <div className="p-3.5 sm:p-5 bg-[#121212]">
                             <FormattedAuditText text={token.auditText || ""} />
                         </div>
                     </div>

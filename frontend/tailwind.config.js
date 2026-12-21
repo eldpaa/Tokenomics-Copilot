@@ -3,6 +3,9 @@ import tailwindcssAnimate from "tailwindcss-animate";
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: ["class"],
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
     content: [
         './index.html',
         './pages/**/*.{ts,tsx}',

@@ -198,7 +198,7 @@ export function NetworkSwitcher() {
 
             {/* Dropdown Floating Card */}
             <div 
-                className={`origin-top sm:origin-top-right fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 w-auto max-w-[360px] mx-auto sm:mx-0 sm:w-80 p-4 rounded-xl bg-[#1A1A1C] border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.8)] z-[70] max-h-[calc(100dvh-5rem)] overflow-y-auto text-[#F4F4F5] space-y-3.5 ios-page-curl ${
+                className={`origin-top sm:origin-top-right fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top,0px))] sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 w-auto max-w-[360px] mx-auto sm:mx-0 sm:w-80 p-4 rounded-xl bg-[#1A1A1C] border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.8)] z-[70] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain text-[#F4F4F5] space-y-3.5 ios-page-curl ${
                     isOpen 
                         ? "ios-page-curl-enter" 
                         : "ios-page-curl-exit"

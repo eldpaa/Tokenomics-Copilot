@@ -1,7 +1,9 @@
 // src/components/shared/DisclaimerModal.tsx
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, X } from "lucide-react";
+import { getModalMotion, MODAL_BACKDROP_TRANSITION } from "@/lib/motion";
 
 interface DisclaimerModalProps {
     isOpen: boolean;
@@ -10,6 +12,9 @@ interface DisclaimerModalProps {
 }
 
 export function DisclaimerModal({ isOpen, onAccept, onCancel }: DisclaimerModalProps) {
+    const reducedMotion = useReducedMotion();
+    const modalMotion = getModalMotion(reducedMotion);
+
     useEffect(() => {
         if (!isOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
@@ -19,20 +24,29 @@ export function DisclaimerModal({ isOpen, onAccept, onCancel }: DisclaimerModalP
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [isOpen, onCancel]);
 
-    if (!isOpen) return null;
+    if (typeof document === "undefined") return null;
 
     return createPortal(
-        <div
-            onClick={onCancel}
-            className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-        >
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="disclaimer-modal-title"
-                onClick={(e) => e.stopPropagation()}
-                className="raycast-elevated relative w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5] animate-in zoom-in-95 duration-150"
-            >
+        <AnimatePresence>
+            {isOpen && (
+                <motion.div
+                    key="disclaimer-backdrop"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={MODAL_BACKDROP_TRANSITION}
+                    onClick={onCancel}
+                    className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
+                >
+                    <motion.div
+                        key="disclaimer-dialog"
+                        {...modalMotion}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="disclaimer-modal-title"
+                        onClick={(e) => e.stopPropagation()}
+                        className="raycast-elevated relative w-full max-w-md rounded-xl p-6 space-y-5 text-[#F4F4F5]"
+                    >
                 <button
                     type="button"
                     aria-label="Close modal"
@@ -72,8 +86,10 @@ export function DisclaimerModal({ isOpen, onAccept, onCancel }: DisclaimerModalP
                         I Understand
                     </button>
                 </div>
-            </div>
-        </div>,
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>,
         document.body
     );
 }

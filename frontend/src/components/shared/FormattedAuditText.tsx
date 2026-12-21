@@ -131,20 +131,20 @@ export function FormattedAuditText({ text }: { text: string }) {
         return (
           <section
             key={idx}
-            className={`p-4 sm:p-5 rounded-xl bg-[#1A1A1C] border border-white/[0.08] flex flex-col gap-3 ${
+            className={`min-w-0 overflow-hidden p-4 sm:p-5 rounded-xl bg-[#1A1A1C] border border-white/[0.08] flex flex-col gap-3 ${
               isWide ? "md:col-span-2" : ""
             }`}
           >
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
-              <h3 className="text-xs sm:text-sm font-semibold text-[#F4F4F5] tracking-tight text-left">
+              <h3 className="min-w-0 text-xs sm:text-sm font-semibold text-[#F4F4F5] tracking-tight text-left break-words">
                 {section.title}
               </h3>
-              <span className="px-2 py-0.5 rounded bg-[#242426] border border-white/[0.08] text-[10px] text-[#A1A1AA] shrink-0">
+              <span className="px-2 py-0.5 rounded bg-[#242426] border border-white/[0.08] text-[10px] text-[#A1A1AA] whitespace-nowrap shrink-0">
                 {section.badge}
               </span>
             </div>
 
-            <div className="space-y-2 text-xs sm:text-sm">
+            <div className="min-w-0 space-y-2 text-xs sm:text-sm break-words [overflow-wrap:anywhere]">
               {section.lines.map((line, i) => renderAuditLine(line, i))}
             </div>
           </section>
