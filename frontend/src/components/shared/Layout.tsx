@@ -29,12 +29,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-2 relative">
                     {/* Connected Toast Overlay */}
                     {justConnected && (
-                        <div className="absolute inset-x-4 sm:inset-x-6 h-10 my-auto px-3.5 rounded-lg bg-[#1A1A1C] border border-white/[0.08] flex items-center justify-between gap-3 z-20 animate-in fade-in duration-150">
+                        <div className="absolute inset-x-3 sm:inset-x-6 top-2 h-10 px-3 sm:px-3.5 rounded-lg bg-[#1A1A1C] border border-white/[0.12] shadow-lg flex items-center justify-between gap-2 z-[100] animate-in fade-in duration-150">
                             <div className="flex items-center gap-2 min-w-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0" />
-                                <span className="text-xs font-medium text-[#F4F4F5] truncate">Wallet Connected</span>
+                                <span className="text-xs font-medium text-[#F4F4F5] truncate">
+                                    <span className="sm:hidden">Connected</span>
+                                    <span className="hidden sm:inline">Wallet Connected</span>
+                                </span>
                             </div>
-                            <div className="flex items-center gap-2 text-xs tabular-nums shrink-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 text-xs tabular-nums shrink-0">
                                 <span className="text-[#A1A1AA]">{formatAddress(walletAddress)}</span>
                                 <span className="px-2 py-0.5 rounded bg-[#242426] border border-white/[0.08] text-[11px] text-[#F4F4F5] tabular-nums">
                                     {walletBalance}
@@ -47,14 +50,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <button
                         type="button"
                         onClick={() => navigate("/")}
-                        className="flex items-center gap-2.5 cursor-pointer group outline-none select-none active-press min-w-0 shrink text-left"
+                        className="flex items-center gap-2.5 cursor-pointer group outline-none select-none active-press min-w-0 shrink-0 text-left"
                     >
                         <TokenomicsLogo size="sm" showGlow={false} className="group-hover:scale-[1.03] transition-transform duration-150" />
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="hidden sm:flex items-center gap-2 min-w-0">
                             <span className="text-sm font-semibold tracking-tight text-[#F4F4F5] truncate">
                                 Tokenomics Copilot
                             </span>
-                            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#1A1A1C] border border-white/[0.08] text-[#A1A1AA] tabular-nums">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#1A1A1C] border border-white/[0.08] text-[#A1A1AA] tabular-nums">
                                 v1
                             </span>
                         </div>
